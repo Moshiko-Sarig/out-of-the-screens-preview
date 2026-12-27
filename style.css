@@ -169,3 +169,4 @@ html:not(.js) .switch{display:none}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}
 }
+.foot{display:flex;flex-wrap:wrap;gap:4px 24px;width:100%}.foot a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
