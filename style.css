@@ -1,0 +1,171 @@
+@font-face{font-family:Karantina;font-weight:700;font-display:swap;src:url(fonts/karantina-700-hebrew.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Karantina;font-weight:700;font-display:swap;src:url(fonts/karantina-700-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Assistant;font-weight:200 800;font-display:swap;src:url(fonts/assistant-hebrew.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Assistant;font-weight:200 800;font-display:swap;src:url(fonts/assistant-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+
+:root{
+  --ink:#0c0c0c; --paper:#fff; --screen:#15171c;
+  --navy:#3a4357; --grey:#8f919d; --blue:#536c8f; --green:#608f67; --yellow:#ffc713; --red:#f15848; --sky:#7bb4ce;
+  --display:Karantina,"Arial Narrow",sans-serif; --text:Assistant,Arial,sans-serif;
+  --m:clamp(20px,3.6vw,64px); --ease:cubic-bezier(.22,.8,.24,1); --spring:cubic-bezier(.34,1.45,.5,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.55 var(--text);overflow-x:clip}
+h1,h2,h3,p,ul,blockquote,figure{margin:0;padding:0}
+ul{list-style:none}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:20;background:var(--ink);color:#fff;padding:12px 20px;transform:translateY(-80px)}
+.skip:focus{transform:none}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border-radius:999px;background:var(--fg,var(--ink));color:var(--bg,#fff);font-weight:700;font-size:19px;text-decoration:none;transition:transform .25s var(--ease),background-color .5s,color .5s}
+.btn:hover{transform:translateY(-2px)} .btn:active{transform:scale(.97)}
+.link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:6px;text-decoration-thickness:2px}
+.link:hover{text-decoration-thickness:4px}
+
+/* ---------- the stage: one wheel that stays, the world changes around it ---------- */
+.track{position:relative;height:calc(100svh + 95svh)}
+.stage{--fg:var(--ink);--bg:#fff;position:sticky;top:0;height:100svh;min-height:560px;overflow:clip;color:var(--fg);transition:color .5s;isolation:isolate;background:#fff}
+.stage.dark{--fg:#fff;--bg:#15171c}
+.ground{position:absolute;inset:0;z-index:-1}
+.ground i{position:absolute;inset:0;display:block}
+
+.top{position:absolute;inset-inline:var(--m);top:0;height:84px;display:flex;align-items:center;gap:36px;z-index:3}
+.brand,.top .link{white-space:nowrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21px;text-decoration:none;margin-inline-end:auto}
+.brand svg{width:42px;height:42px}
+/* on a coloured field one wedge would disappear, so the small mark goes to one ink */
+.stage:is(.away,.off) .brand use:not([href="#star"]){fill:currentColor}
+.top .link{text-decoration:none}.top .link:hover{text-decoration:underline}
+.bsd{font-size:16px}
+.mini{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.stage.away .mini{opacity:1;visibility:visible}
+
+.wheel{position:absolute;left:calc(var(--m) - 10px);top:50%;width:min(82svh,48.5vw);aspect-ratio:1;transform:translateY(calc(-50% + 30px))}
+.rot{position:absolute;inset:0;transform:rotate(var(--a,0deg))}
+.win{position:absolute;inset:0;clip-path:url(#six);overflow:hidden}
+.media{position:absolute;inset:-1px;transform:rotate(calc(var(--a,0deg)*-1));transition:filter .7s}
+.media>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.media>.on{visibility:visible}
+.media>img.on{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.12) translateX(-2%)}}
+.media>.above.on{animation-name:sway}
+@keyframes sway{from{transform:scale(1.16) rotate(-5deg)}to{transform:scale(1.16) rotate(5deg)}}
+.petals{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.petals .p{transform-origin:50% 50%;transform:scale(0);transition:transform .34s cubic-bezier(.5,0,.8,.4);transition-delay:calc(var(--i)*34ms)}
+.petals.full .p{transform:scale(1);transition-timing-function:var(--ease);transition-duration:.42s}
+.off .media{filter:grayscale(1) contrast(1.15) brightness(.72)}
+.off .media>img{animation-play-state:paused!important}
+.star{transition:opacity .5s}.off .star{filter:grayscale(1)}
+
+.col{position:absolute;inset-inline-start:var(--m);width:min(43vw,720px);top:84px;bottom:0;}
+.panel{position:absolute;inset-inline:0;top:50%;transform:translateY(calc(-50% - 8px))}
+/* waiting panels are transparent, not hidden, so screen readers still reach every station */
+.js .panel{opacity:0;pointer-events:none;transition:opacity .22s}
+.js .panel.on{opacity:1;pointer-events:auto;transition:opacity .45s .3s}
+.js .station>*{transform:translateY(28px);transition:transform .7s var(--ease) .3s}
+.js .station>p{transition-delay:.38s}
+.js .station.on>*{transform:none}
+
+.title{position:relative;width:max-content;font-size:clamp(58px,min(8vw,17svh),160px)}
+h1{font:700 1em/.88 var(--display);letter-spacing:-.005em}
+h1 span{display:block;transition:opacity .5s}
+h1 .l1{padding-inline-end:1.2em}
+.off h1 .l2{opacity:.42}
+.switch{position:relative;display:block;width:1.75em;height:1em;border-radius:1em;background:#34c759;transition:background-color .35s;flex:none}
+.switch::after{content:"";position:absolute;top:.09em;inset-inline-end:.09em;width:.82em;height:.82em;border-radius:50%;background:#fff;transition:transform .5s var(--spring)}
+.off .switch{background:#7b7e88}
+.off .switch::after{transform:translateX(.75em)}
+.title .switch{position:absolute;inset-inline-end:0;top:.1em;font-size:.58em}
+.title .switch::before{content:"";position:absolute;inset:-14px}
+.mini .switch{font-size:28px}
+.lead{max-width:27em;text-wrap:balance;margin-top:30px;font-size:clamp(18px,1.6vw,24px);line-height:1.45}
+.act{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:32px}
+
+h3{font:700 clamp(64px,min(8.6vw,16svh),156px)/.86 var(--display);text-wrap:balance}
+.days h3{font-size:clamp(48px,min(6.3vw,12svh),116px)}
+.days li+li{margin-top:22px}
+.station .days p{margin-top:4px;font-size:clamp(18px,1.5vw,23px)}
+.station .fit{font-weight:700;margin-top:30px}
+.seen{margin-top:26px;font-size:18px;max-width:27em;text-wrap:balance}.seen a{text-underline-offset:5px;text-decoration-thickness:1px}
+.station p{max-width:23em;text-wrap:pretty;margin-top:26px;font-size:clamp(19px,1.75vw,26px);line-height:1.42}
+
+
+/* ---------- what schools say ---------- */
+.say{background:var(--yellow);padding:clamp(88px,11vw,170px) var(--m)}
+h2{font:700 clamp(58px,8vw,138px)/.88 var(--display);text-wrap:balance}
+.lead-voice{display:grid;grid-template-columns:1fr minmax(280px,33vw);gap:clamp(32px,6vw,110px);align-items:center}
+.quote{margin-top:clamp(24px,3vw,48px);font-size:clamp(23px,2.35vw,36px);line-height:1.34;font-weight:600;max-width:21em}
+.by{margin-top:24px;font-size:20px;font-weight:800}
+.by a{text-underline-offset:6px}
+.say video{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 40%;background:var(--ink)}
+.lead-voice video{aspect-ratio:9/14}
+.voices{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,52px);margin-top:clamp(56px,7vw,110px)}
+.voices blockquote{margin-top:20px;font-size:clamp(20px,1.65vw,25px);line-height:1.35;font-weight:700;text-wrap:pretty}
+.voices p{margin-top:10px;font-size:18px}
+
+/* ---------- press ---------- */
+.tv{background:var(--navy);color:#fff;padding:clamp(80px,9vw,140px) var(--m)}
+.tvgrid{display:grid;grid-template-columns:minmax(0,64fr) minmax(0,30fr);gap:clamp(28px,4.5vw,80px);align-items:end;margin-top:clamp(32px,4vw,60px)}
+.tv video{width:100%;aspect-ratio:16/9;background:#000}
+.tv h3,.more h3{font-size:clamp(40px,4.4vw,74px);line-height:.92}
+.tv p{margin-top:18px;font-size:clamp(18px,1.5vw,23px)}
+.paper{padding:clamp(80px,9vw,140px) var(--m) 0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,6vw,96px) clamp(32px,5vw,90px);align-items:center}
+.page{display:block;order:1}.page img{width:100%;height:auto;transition:transform .6s var(--ease);transform:rotate(-1.6deg)}
+.page:hover img{transform:none}
+.more{order:2;align-self:start}.more p{margin-top:14px;font-size:21px;max-width:22em}.more .link{margin-top:8px}
+.more audio{width:100%;max-width:460px;margin-top:18px}
+
+/* ---------- close ---------- */
+.end{padding:clamp(88px,10vw,160px) var(--m) 40px}
+.end .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,90px);align-items:center}
+.end img{width:100%;height:auto}
+.end .lead{margin-top:28px}
+.tel{display:flex;flex-wrap:wrap;gap:8px 40px;margin-top:22px;font-size:21px}
+.tel a{font-weight:800}
+footer{display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-between;align-items:center;padding:28px var(--m) 36px;font-size:17px}
+
+.rise{transition:opacity .7s,transform .8s var(--ease);transition-delay:calc(var(--d,0)*80ms)}
+.js .rise:not(.in){opacity:0;transform:translateY(26px)}
+
+@media (max-width:820px){
+  body{font-size:18px}
+  .top{height:68px;gap:14px}.top .nav:not(.keep){display:none}.brand{font-size:19px}.brand svg{width:36px;height:36px}
+  .wheel{--w:min(104vw,49svh);left:50%;top:74px;width:var(--w);transform:translateX(-50%)}
+  .col{width:auto;inset-inline:var(--m);top:calc(74px + min(104vw,49svh) + 22px);bottom:56px}
+  .panel{top:0;transform:none}
+  .title{font-size:min(15.9vw,9svh)}
+  .lead{margin-top:14px;font-size:18px;line-height:1.4}
+  .act{margin-top:20px;gap:4px 22px}
+  h3{font-size:min(18vw,10.5svh)}
+  .station p{margin-top:16px}
+    .days h3{font-size:min(12.4vw,6.4svh)}.days li+li{margin-top:12px}.station .days p{font-size:16px;margin-top:0}.station .fit{font-size:17px;margin-top:14px}
+  .seen{margin-top:10px;font-size:16px}
+  .lead-voice,.tvgrid,.paper,.end .grid{grid-template-columns:minmax(0,1fr)}
+  .page{order:0}
+  .voices{grid-template-columns:repeat(3,72vw);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--m)*-1);padding-inline:var(--m);scroll-padding-inline:var(--m)}
+  .voices figure{scroll-snap-align:start}
+}
+@media (max-width:359px){.bsd{display:none}}
+@media (max-height:500px) and (min-width:560px){
+  .stage{min-height:300px}.top{height:56px}.brand svg{width:32px;height:32px}
+  .wheel{left:var(--m);top:56px;width:calc(100svh - 72px);transform:none}
+  .col{inset-inline:var(--m) auto;width:48vw;top:56px;bottom:0}
+  .panel{top:50%;transform:translateY(-50%)}
+  .title{font-size:min(8vw,17svh)}h3{font-size:min(9vw,19svh)}
+  .lead,.act{margin-top:12px}}
+@media (min-width:821px) and (max-aspect-ratio:1/1){.wheel{width:50vw}}
+
+/* without script, and for people who asked for less motion, nothing hides or travels */
+html:not(.js) .track{height:auto}
+html:not(.js) .stage{position:relative;height:auto;padding:110px var(--m) 60px;overflow:visible}
+html:not(.js) :is(.col,.panel,.wheel){position:relative;inset:auto;transform:none;width:auto;margin-bottom:48px}
+html:not(.js) .wheel{width:min(80vw,560px)}
+html:not(.js) .switch{display:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}
+}
