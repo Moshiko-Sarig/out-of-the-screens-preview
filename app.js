@@ -47,6 +47,7 @@
     stage.classList.toggle('off', !on);
     stage.classList.toggle('dark', !on || p.dataset.fg === 'paper');
     paint(bg, ...(from ? middle(from) : []));
+    stage.dataset.bar = bg; dispatchEvent(new Event('tint'));
     switches.forEach(s => s.setAttribute('aria-checked', on));
   }
   function flip(next, from) {

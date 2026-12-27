@@ -9,7 +9,7 @@
     names.forEach(b => b.addEventListener('click', async () => {
       const mine = ++job, img = pick.querySelector(`img[data-k="${b.dataset.k}"]`);
       names.forEach(x => x.setAttribute('aria-pressed', x === b));
-      pick.style.setProperty('--c', b.dataset.bg); img.loading = 'eager';
+      pick.style.setProperty('--c', b.dataset.bg); dispatchEvent(new Event('tint')); img.loading = 'eager';
       if (!calm) { petals.classList.add('full'); await new Promise(r => setTimeout(r, 560)); }
       if (img.decode) await img.decode().catch(() => {});
       if (mine !== job) return;
@@ -23,7 +23,7 @@
   if (note) {
     const write = () => {
       const f = note.elements;
-      const t = `היי שקד, אנחנו ${f.who.value} ומתעניינים ב${f.what.value} עבור ${f.size.value}. הכי חשוב לנו ${f.goal.value}.`;
+      const t = `היי שקד, אנחנו ${f.who.value} ומחפשים ${f.what.value} עבור ${f.size.value}. הכי חשוב לנו ${f.goal.value}.`;
       $('#send').href = 'https://wa.me/972542301160?text=' + encodeURIComponent(t);
     };
     note.addEventListener('change', write); addEventListener('pageshow', write); write();
